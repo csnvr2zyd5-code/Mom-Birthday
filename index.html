@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mom's Birthday Adventure</title>
+  <style>
+    :root {
+      --ink: #33263a;
+      --muted: #6d5b76;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-strong: rgba(255, 255, 255, 0.96);
+      --pink: #ff7eb6;
+      --peach: #ffb08a;
+      --lemon: #fff0a8;
+      --mint: #93ead2;
+      --sky: #8ec5ff;
+      --violet: #b693ff;
+      --shadow: 0 24px 70px rgba(56, 35, 72, 0.22);
+      --radius: 28px;
+      --speed: 260ms;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100svh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: Inter, ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.95) 0 9%, transparent 23%),
+        linear-gradient(135deg, #ffe3ef 0%, #fff3bd 31%, #c9f5e8 63%, #d8ecff 100%);
+      transition: background 900ms ease, color 900ms ease;
+    }
+
+    body.final-mood {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(255, 241, 203, 0.45), transparent 34%),
+        linear-gradient(135deg, #3b294e 0%, #58426d 42%, #775d73 100%);
+      color: #fff8ff;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+    }
+
+    .page {
+      position: relative;
+      display: grid;
+      min-height: 100svh;
+      place-items: center;
+      padding: clamp(16px, 3vw, 34px);
+      isolation: isolate;
+    }
+
+    .emoji-field,
+    .confetti-field {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .emoji-field {
+      z-index: -1;
+    }
+
+    .confetti-field {
+      z-index: 4;
+    }
+
+    .floating-emoji {
+      position: absolute;
+      bottom: -12vh;
+      left: var(--x);
+      font-size: var(--size);
+      opacity: 0.46;
+      filter: drop-shadow(0 8px 12px rgba(84, 52, 90, 0.16));
+      animation: floatUp var(--duration) linear infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes floatUp {
+      from {
+        transform: translate3d(0, 12vh, 0) rotate(0deg);
+      }
+      to {
+        transform: translate3d(var(--drift), -120vh, 0) rotate(360deg);
+      }
+    }
+
+    .card {
+      width: min(100%, 720px);
+      max-height: calc(100svh - clamp(32px, 6vw, 68px));
+      overflow-y: auto;
+      padding: clamp(22px, 5vw, 44px);
+      border: 1px solid rgba(255, 255, 255, 0.64);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px) saturate(1.18);
+      -webkit-backdrop-filter: blur(18px) saturate(1.18);
+      transition: background 500ms ease, border-color 500ms ease, transform var(--speed) ease, opacity var(--speed) ease;
+    }
+
+    body.final-mood .card {
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(28, 21, 42, 0.62);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.36);
+    }
+
+    .card.is-changing {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .progress-label {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    body.final-mood .progress-label {
+      color: rgba(255, 248, 255, 0.72);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(87, 64, 101, 0.12);
+    }
+
+    body.final-mood .progress-track {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--pink), var(--peach), var(--mint), var(--sky));
+      transition: width 520ms ease;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.64);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      animation: softBounce 2.5s ease-in-out infinite;
+    }
+
+    body.final-mood .badge {
+      background: rgba(255, 255, 255, 0.13);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+
+    @keyframes softBounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 9vw, 4.25rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .scene-title {
+      font-size: clamp(1.7rem, 7vw, 3rem);
+      text-wrap: balance;
+    }
+
+    .glow {
+      color: #96326f;
+      text-shadow: 0 0 20px rgba(255, 126, 182, 0.42);
+      animation: glowPulse 2.8s ease-in-out infinite;
+    }
+
+    body.final-mood .glow {
+      color: #ffe7f2;
+      text-shadow: 0 0 22px rgba(255, 203, 230, 0.7);
+    }
+
+    @keyframes glowPulse {
+      0%, 100% {
+        filter: brightness(1);
+      }
+      50% {
+        filter: brightness(1.16);
+      }
+    }
+
+    .subtitle,
+    .narration,
+    .result {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(1.03rem, 3.7vw, 1.22rem);
+      line-height: 1.58;
+    }
+
+    body.final-mood .subtitle,
+    body.final-mood .narration,
+    body.final-mood .result {
+      color: rgba(255, 248, 255, 0.8);
+    }
+
+    .narration {
+      margin-top: 4px;
+      white-space: pre-line;
+    }
+
+    .choices,
+    .actions {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .actions {
+      justify-items: center;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      width: 100%;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 900;
+      text-align: center;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff6aa8, #ff936f);
+      box-shadow: 0 12px 26px rgba(210, 74, 128, 0.22);
+      transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 30px rgba(210, 74, 128, 0.26);
+      filter: brightness(1.02);
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn:focus-visible {
+      outline: 4px solid rgba(255, 255, 255, 0.92);
+      outline-offset: 4px;
+    }
+
+    .btn.secondary {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 0 0 2px rgba(255, 126, 182, 0.22), 0 10px 22px rgba(82, 56, 92, 0.08);
+    }
+
+    body.final-mood .btn.secondary {
+      color: #fff8ff;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 10px 22px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn.big {
+      width: min(100%, 420px);
+      min-height: 60px;
+      font-size: 1.05rem;
+    }
+
+    .btn.wiggle {
+      animation: wiggle 900ms ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% {
+        transform: rotate(0deg);
+      }
+      25% {
+        transform: rotate(1.4deg) translateY(-1px);
+      }
+      75% {
+        transform: rotate(-1.4deg) translateY(1px);
+      }
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.66);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.68);
+      animation: popIn 330ms ease both;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    body.final-mood .result-box {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .tiny-system {
+      display: inline-flex;
+      margin-bottom: 10px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: #7d315f;
+      font-size: 0.82rem;
+      font-weight: 900;
+      background: rgba(255, 214, 233, 0.84);
+    }
+
+    body.final-mood .tiny-system {
+      color: #fff2f8;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .counter-panel {
+      display: grid;
+      gap: 16px;
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.62);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+    }
+
+    .counter {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .counter-number {
+      display: inline-grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border-radius: 18px;
+      color: #fff;
+      font-size: 1.35rem;
+      background: linear-gradient(135deg, #5fc6b8, #6b9dff);
+      box-shadow: 0 12px 26px rgba(82, 142, 194, 0.2);
+    }
+
+    .counter-number.bump {
+      animation: numberBump 300ms ease both;
+    }
+
+    @keyframes numberBump {
+      50% {
+        transform: scale(1.16) rotate(-3deg);
+      }
+    }
+
+    .pharmacy-message {
+      min-height: 54px;
+      margin: 0;
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .quote-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    @media (min-width: 620px) {
+      .quote-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .quote-card {
+      min-height: 132px;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      border-radius: 24px;
+      color: #51385b;
+      font-size: clamp(1.3rem, 5vw, 2rem);
+      font-weight: 950;
+      text-align: center;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.58)),
+        radial-gradient(circle at 18% 20%, rgba(255, 126, 182, 0.22), transparent 44%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.66), 0 14px 34px rgba(80, 49, 93, 0.1);
+      animation: cardFloat 3.4s ease-in-out infinite;
+    }
+
+    .quote-card:nth-child(2) {
+      animation-delay: -1.4s;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.58)),
+        radial-gradient(circle at 82% 18%, rgba(112, 220, 197, 0.28), transparent 46%);
+    }
+
+    @keyframes cardFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .final-lines {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .final-line {
+      margin: 0;
+      color: rgba(255, 248, 255, 0.88);
+      font-size: clamp(1.02rem, 3.6vw, 1.18rem);
+      line-height: 1.58;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .final-line.show {
+      animation: lineReveal 620ms ease forwards;
+    }
+
+    .final-line.strong {
+      color: #fff;
+      font-weight: 950;
+      text-shadow: 0 0 18px rgba(255, 214, 233, 0.38);
+    }
+
+    .ability-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    .ability-list li {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .ability-list li.show {
+      animation: lineReveal 520ms ease forwards;
+    }
+
+    @keyframes lineReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .heart-title {
+      animation: heartBeat 1.8s ease-in-out infinite;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% {
+        transform: scale(1);
+      }
+      20% {
+        transform: scale(1.025);
+      }
+      36% {
+        transform: scale(1);
+      }
+      52% {
+        transform: scale(1.018);
+      }
+    }
+
+    .screen-reader-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -24px;
+      left: var(--x);
+      width: var(--w);
+      height: var(--h);
+      border-radius: 5px;
+      background: var(--color);
+      opacity: 0.95;
+      animation: confettiFall var(--fall) ease-in forwards;
+    }
+
+    .confetti-piece.heart {
+      width: auto;
+      height: auto;
+      border-radius: 0;
+      background: transparent;
+      font-size: var(--heart-size);
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translate3d(var(--dx), 112vh, 0) rotate(var(--rot));
+        opacity: 0.86;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page {
+        align-items: start;
+        padding: 12px;
+      }
+
+      .card {
+        max-height: calc(100svh - 24px);
+        border-radius: 24px;
+      }
+
+      .top-row {
+        align-items: flex-start;
+      }
+
+      .btn {
+        min-height: 58px;
+        padding-inline: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="emoji-field" id="emojiField" aria-hidden="true"></div>
+  <div class="confetti-field" id="confettiField" aria-hidden="true"></div>
+
+  <main class="page">
+    <section class="card" id="gameCard" aria-live="polite">
+      <div class="top-row" id="topRow">
+        <div class="progress-wrap">
+          <div class="progress-label" id="progressLabel">Birthday protocol loading...</div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="badge" id="badge" aria-hidden="true">🎂</div>
+      </div>
+
+      <div id="sceneMount"></div>
+      <p class="screen-reader-only" id="statusText"></p>
+    </section>
+  </main>
+
+  <script>
+    /*
+      Mom's Birthday Adventure
+      Everything is intentionally in this one file so it can run by opening index.html.
+      Sound effect placeholders live in comments near the moments where they would play.
+    */
+
+    const GAME_COPY = {
+      opening: {
+        title: "Mom’s Birthday Adventure 🎂",
+        subtitle: "WARNING: This game contains emotional damage, fake runaway attempts, emergency pharmacy referrals, sleep-deprived art projects, and one Ikea incident.",
+        button: "Start Chaos ✨",
+        badge: "🎂"
+      },
+      scenes: [
+        {
+          type: "choice",
+          title: "Scene 1: The Great Escape 🏃‍♂️",
+          narration: "Young Tushar has decided he is leaving the house forever.\nReason: unknown.\nDrama level: unnecessary.",
+          choices: [
+            "Actually leave the house",
+            "Hide somewhere inside the house",
+            "Wait for emotional reaction"
+          ],
+          result: "Mom has already calculated the situation.\nShe says: ‘Dhruv, go buy ice cream.’\nTushar immediately appears from his hidden place.\nAchievement unlocked: Most Predictable Child 🍦",
+          badge: "🍦"
+        },
+        {
+          type: "choice",
+          title: "Scene 2: The Art Project Emergency 🎨",
+          narration: "Tomorrow: school submission.\nCurrent situation: no materials, no planning, no shops nearby, and full panic.",
+          choices: [
+            "Sleep and pretend it is fine",
+            "Panic professionally",
+            "Wake up Mom"
+          ],
+          result: "Mom activates legendary mom mode.\nShe stays up all night, finds ingredients from scratch, and somehow creates an art project out of nothing.\nAchievement unlocked: Unpaid Architect-Engineer-Artist Combo ✨",
+          badge: "🎨"
+        },
+        {
+          type: "choice",
+          title: "Scene 3: The Ikea Boss Fight 🛒",
+          narration: "Tushar accidentally becomes rude at Ikea.\nCritical damage inflicted: emotional.",
+          choices: [
+            "Apologize immediately",
+            "Become awkward",
+            "Pretend nothing happened"
+          ],
+          result: "Mom still keeps talking to Tushar as if nothing happened.\nBecause that is what moms do.\nThey keep loving you, even when you are being difficult.\n\nThank you for loving me even when I did not deserve it.",
+          badge: "🛒",
+          hearts: true
+        },
+        {
+          type: "pharmacy",
+          title: "Bonus Scene: ER Pharmacy Simulator 💊",
+          narration: "A patient enters the ER.\nTushar has one mission.",
+          button: "Refer patient to pharmacy",
+          counterLabel: "Patients referred",
+          messages: [
+            "Another successful referral.",
+            "Healthcare efficiency increased.",
+            "Mom is concerned but impressed.",
+            "Patient has been lovingly redirected.",
+            "Pharmacy stocks are rising."
+          ],
+          completion: "Five referrals complete. The ER has reached maximum Tushar efficiency. Mom is quietly updating her concern spreadsheet.",
+          badge: "💊"
+        },
+        {
+          type: "wisdom",
+          title: "Scene 5: Mom’s Wisdom 📚",
+          narration: "Mom has two legendary voice lines.",
+          quotes: [
+            "Study well.",
+            "Don’t waste your time."
+          ],
+          result: "Tushar response: probably wasting time building this game.\nBut emotionally, it counts.",
+          badge: "📚"
+        },
+        {
+          type: "finalReport",
+          title: "Final Mission Report ❤️",
+          badge: "❤️",
+          lines: [
+            {
+              text: "SYSTEM MESSAGE:\nAfter years of research,\nMom has successfully completed the impossible mission:\n\nHandling Tushar.",
+              strong: true
+            },
+            {
+              text: "Difficulty level: Extreme.",
+              strong: true
+            },
+            {
+              text: "Special abilities used:",
+              abilities: [
+                "infinite patience",
+                "emotional resilience",
+                "late-night project engineering",
+                "fake-runaway detection",
+                "Ikea forgiveness",
+                "pharmacy-joke survival",
+                "reminding Tushar to study",
+                "telling Tushar not to waste time"
+              ]
+            },
+            {
+              text: "Thank you for handling me for exactly who I am.\n\nI know I was not an easy kid.\nAnd I know I am probably still not always easy.\n\nBut thank you for never letting me look down on myself.\n\nThank you for seeing me with love,\neven when I struggled to see myself kindly.",
+              strong: true
+            },
+            {
+              text: "Also, yes, I probably do waste too much time.\nYou were right."
+            }
+          ]
+        }
+      ],
+      ending: {
+        title: "Happy Birthday Mom ❤️",
+        message: "I love you so much.\nThank you for being my home, my chaos manager, my biggest supporter, and the funniest person in the house.\n\nToday is your day.\nPlease relax, eat something nice, and temporarily stop telling me to study.\n\nOnly temporarily.",
+        button: "Replay Adventure 🔁",
+        badge: "❤️"
+      }
+    };
+
+    const TOTAL_SCENES = GAME_COPY.scenes.length;
+    const floatingEmojis = ["🎂", "❤️", "✨", "🍦", "🎨", "💊"];
+    const confettiColors = ["#ff7eb6", "#ffb08a", "#fff0a8", "#93ead2", "#8ec5ff", "#b693ff"];
+
+    const state = {
+      screen: "opening",
+      sceneIndex: 0,
+      referralCount: 0,
+      finalTimers: []
+    };
+
+    const gameCard = document.getElementById("gameCard");
+    const sceneMount = document.getElementById("sceneMount");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressFill = document.getElementById("progressFill");
+    const badge = document.getElementById("badge");
+    const statusText = document.getElementById("statusText");
+    const emojiField = document.getElementById("emojiField");
+    const confettiField = document.getElementById("confettiField");
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function setStatus(message) {
+      statusText.textContent = message;
+    }
+
+    function updateProgress() {
+      if (state.screen === "opening") {
+        progressLabel.textContent = "Birthday protocol loading...";
+        progressFill.style.width = "0%";
+        return;
+      }
+
+      if (state.screen === "ending") {
+        progressLabel.textContent = "Adventure complete";
+        progressFill.style.width = "100%";
+        return;
+      }
+
+      const current = Math.min(state.sceneIndex + 1, TOTAL_SCENES);
+      progressLabel.textContent = `Scene ${current} of ${TOTAL_SCENES}`;
+      progressFill.style.width = `${(current / TOTAL_SCENES) * 100}%`;
+    }
+
+    function setBadge(content) {
+      badge.textContent = content || "🎂";
+    }
+
+    function transitionTo(renderCallback) {
+      clearFinalTimers();
+      gameCard.classList.add("is-changing");
+
+      window.setTimeout(() => {
+        renderCallback();
+        gameCard.scrollTop = 0;
+        gameCard.classList.remove("is-changing");
+      }, 180);
+    }
+
+    function clearFinalTimers() {
+      state.finalTimers.forEach((timer) => window.clearTimeout(timer));
+      state.finalTimers = [];
+    }
+
+    function renderOpening() {
+      document.body.classList.remove("final-mood");
+      state.screen = "opening";
+      updateProgress();
+      setBadge(GAME_COPY.opening.badge);
+
+      const fragment = document.createDocumentFragment();
+      const title = createElement("h1", "glow heart-title", GAME_COPY.opening.title);
+      const subtitle = createElement("p", "subtitle", GAME_COPY.opening.subtitle);
+      const actions = createElement("div", "actions");
+      const startButton = createElement("button", "btn big wiggle", GAME_COPY.opening.button);
+
+      startButton.addEventListener("click", () => {
+        // Sound effect placeholder: start chaos sparkle.
+        burstConfetti({ amount: 54 });
+        state.sceneIndex = 0;
+        transitionTo(renderScene);
+      });
+
+      actions.append(startButton);
+      fragment.append(title, subtitle, actions);
+      sceneMount.replaceChildren(fragment);
+      setStatus("Opening screen loaded.");
+    }
+
+    function renderScene() {
+      state.screen = "scene";
+      const scene = GAME_COPY.scenes[state.sceneIndex];
+      document.body.classList.toggle("final-mood", scene.type === "finalReport");
+      updateProgress();
+      setBadge(scene.badge);
+
+      if (scene.type === "choice") renderChoiceScene(scene);
+      if (scene.type === "pharmacy") renderPharmacyScene(scene);
+      if (scene.type === "wisdom") renderWisdomScene(scene);
+      if (scene.type === "finalReport") renderFinalReport(scene);
+    }
+
+    function renderSceneHeader(scene) {
+      const fragment = document.createDocumentFragment();
+      const title = createElement("h1", "scene-title glow", scene.title);
+      const narration = createElement("p", "narration", scene.narration);
+      fragment.append(title, narration);
+      return fragment;
+    }
+
+    function renderChoiceScene(scene) {
+      const fragment = renderSceneHeader(scene);
+      const choices = createElement("div", "choices");
+      const resultBox = createElement("div", "result-box");
+      const resultTag = createElement("div", "tiny-system", "DRAMATIC SYSTEM UPDATE");
+      const resultText = createElement("p", "result", scene.result);
+      const actions = createElement("div", "actions");
+      const continueButton = createElement("button", "btn big", "Continue ➜");
+
+      resultBox.append(resultTag, resultText);
+      continueButton.hidden = true;
+      continueButton.addEventListener("click", goNext);
+      actions.append(continueButton);
+
+      scene.choices.forEach((choice) => {
+        const button = createElement("button", "btn secondary", choice);
+        button.addEventListener("click", () => {
+          // Sound effect placeholder: tiny dramatic boom.
+          choices.querySelectorAll("button").forEach((item) => {
+            item.disabled = true;
+            item.classList.remove("wiggle");
+          });
+          resultBox.classList.add("show");
+          continueButton.hidden = false;
+          continueButton.focus({ preventScroll: true });
+          burstConfetti({ amount: 62, hearts: scene.hearts });
+          setStatus("Choice selected. Result revealed.");
+        });
+        choices.append(button);
+      });
+
+      fragment.append(choices, resultBox, actions);
+      sceneMount.replaceChildren(fragment);
+      setStatus(`${scene.title} loaded.`);
+    }
+
+    function renderPharmacyScene(scene) {
+      state.referralCount = 0;
+      const fragment = renderSceneHeader(scene);
+      const panel = createElement("div", "counter-panel");
+      const counter = createElement("div", "counter");
+      const counterLabel = createElement("span", "", scene.counterLabel);
+      const counterNumber = createElement("span", "counter-number", "0");
+      const pharmacyButton = createElement("button", "btn wiggle", scene.button);
+      const message = createElement("p", "pharmacy-message", "Awaiting referral. Clipboard trembling.");
+      const actions = createElement("div", "actions");
+      const continueButton = createElement("button", "btn big", "Continue ➜");
+
+      continueButton.hidden = true;
+      continueButton.addEventListener("click", goNext);
+
+      pharmacyButton.addEventListener("click", () => {
+        if (state.referralCount >= 5) return;
+
+        state.referralCount += 1;
+        counterNumber.textContent = String(state.referralCount);
+        counterNumber.classList.remove("bump");
+        void counterNumber.offsetWidth;
+        counterNumber.classList.add("bump");
+
+        const nextMessage = scene.messages[(state.referralCount - 1) % scene.messages.length];
+        message.textContent = nextMessage;
+        burstConfetti({ amount: 16 });
+        setStatus(`Patients referred: ${state.referralCount}`);
+
+        if (state.referralCount === 5) {
+          // Sound effect placeholder: victory pharmacy ding.
+          pharmacyButton.disabled = true;
+          pharmacyButton.classList.remove("wiggle");
+          message.textContent = scene.completion;
+          continueButton.hidden = false;
+          continueButton.focus({ preventScroll: true });
+          burstConfetti({ amount: 96, hearts: true });
+        }
+      });
+
+      counter.append(counterLabel, counterNumber);
+      actions.append(continueButton);
+      panel.append(counter, pharmacyButton, message);
+      fragment.append(panel, actions);
+      sceneMount.replaceChildren(fragment);
+      setStatus(`${scene.title} loaded.`);
+    }
+
+    function renderWisdomScene(scene) {
+      const fragment = renderSceneHeader(scene);
+      const quoteGrid = createElement("div", "quote-grid");
+      const resultBox = createElement("div", "result-box show");
+      const resultTag = createElement("div", "tiny-system", "MOM WISDOM ARCHIVE");
+      const resultText = createElement("p", "result", scene.result);
+      const actions = createElement("div", "actions");
+      const continueButton = createElement("button", "btn big", "Continue ➜");
+
+      scene.quotes.forEach((quote) => {
+        quoteGrid.append(createElement("div", "quote-card", quote));
+      });
+
+      continueButton.addEventListener("click", goNext);
+      resultBox.append(resultTag, resultText);
+      actions.append(continueButton);
+      fragment.append(quoteGrid, resultBox, actions);
+      sceneMount.replaceChildren(fragment);
+      window.setTimeout(() => burstConfetti({ amount: 46 }), 260);
+      setStatus(`${scene.title} loaded.`);
+    }
+
+    function renderFinalReport(scene) {
+      const fragment = document.createDocumentFragment();
+      const title = createElement("h1", "scene-title glow heart-title", scene.title);
+      const finalLines = createElement("div", "final-lines");
+      const actions = createElement("div", "actions");
+      const continueButton = createElement("button", "btn big", "Continue to Birthday Message ❤️");
+      let revealDelay = 250;
+
+      continueButton.hidden = true;
+      continueButton.addEventListener("click", () => {
+        burstConfetti({ amount: 110, hearts: true });
+        transitionTo(renderEnding);
+      });
+
+      function queueReveal(node, delay) {
+        state.finalTimers.push(window.setTimeout(() => {
+          finalLines.append(node);
+          window.requestAnimationFrame(() => node.classList.add("show"));
+          gameCard.scrollTo({ top: gameCard.scrollHeight, behavior: "smooth" });
+        }, delay));
+      }
+
+      scene.lines.forEach((line) => {
+        const paragraph = createElement("p", `final-line${line.strong ? " strong" : ""}`, line.text);
+        queueReveal(paragraph, revealDelay);
+        revealDelay += line.text.length > 140 ? 1900 : 1150;
+
+        if (line.abilities) {
+          const list = createElement("ul", "ability-list");
+          state.finalTimers.push(window.setTimeout(() => {
+            finalLines.append(list);
+            gameCard.scrollTo({ top: gameCard.scrollHeight, behavior: "smooth" });
+          }, revealDelay));
+
+          line.abilities.forEach((ability, abilityIndex) => {
+            const item = createElement("li", "", ability);
+            state.finalTimers.push(window.setTimeout(() => {
+              list.append(item);
+              void item.offsetWidth;
+              item.classList.add("show");
+              if (abilityIndex === line.abilities.length - 1) {
+                burstConfetti({ amount: 36 });
+              }
+              gameCard.scrollTo({ top: gameCard.scrollHeight, behavior: "smooth" });
+            }, revealDelay));
+            revealDelay += 280;
+          });
+          revealDelay += 700;
+        }
+      });
+
+      state.finalTimers.push(window.setTimeout(() => {
+        continueButton.hidden = false;
+        continueButton.focus({ preventScroll: true });
+        burstConfetti({ amount: 80, hearts: true });
+        setStatus("Final mission report complete.");
+      }, revealDelay + 300));
+
+      actions.append(continueButton);
+      fragment.append(title, finalLines, actions);
+      sceneMount.replaceChildren(fragment);
+      setStatus("Final mission report revealing line by line.");
+    }
+
+    function renderEnding() {
+      clearFinalTimers();
+      document.body.classList.add("final-mood");
+      state.screen = "ending";
+      updateProgress();
+      setBadge(GAME_COPY.ending.badge);
+
+      const fragment = document.createDocumentFragment();
+      const title = createElement("h1", "scene-title glow heart-title", GAME_COPY.ending.title);
+      const message = createElement("p", "narration", GAME_COPY.ending.message);
+      const actions = createElement("div", "actions");
+      const replayButton = createElement("button", "btn big", GAME_COPY.ending.button);
+
+      replayButton.addEventListener("click", () => {
+        // Sound effect placeholder: rewind sparkle.
+        state.sceneIndex = 0;
+        state.referralCount = 0;
+        burstConfetti({ amount: 72 });
+        transitionTo(renderOpening);
+      });
+
+      actions.append(replayButton);
+      fragment.append(title, message, actions);
+      sceneMount.replaceChildren(fragment);
+      window.setTimeout(() => burstConfetti({ amount: 120, hearts: true }), 280);
+      setStatus("Happy Birthday Mom ending loaded.");
+    }
+
+    function goNext() {
+      // Sound effect placeholder: page turn pop.
+      burstConfetti({ amount: 48 });
+      state.sceneIndex += 1;
+
+      if (state.sceneIndex >= TOTAL_SCENES) {
+        transitionTo(renderEnding);
+      } else {
+        transitionTo(renderScene);
+      }
+    }
+
+    function burstConfetti(options = {}) {
+      const amount = options.amount || 48;
+      const useHearts = Boolean(options.hearts);
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (reducedMotion) return;
+
+      for (let index = 0; index < amount; index += 1) {
+        const piece = document.createElement("span");
+        const isHeart = useHearts && Math.random() > 0.58;
+        piece.className = `confetti-piece${isHeart ? " heart" : ""}`;
+
+        if (isHeart) {
+          piece.textContent = Math.random() > 0.5 ? "❤️" : "✨";
+          piece.style.setProperty("--heart-size", `${randomBetween(16, 30)}px`);
+        } else {
+          piece.style.setProperty("--w", `${randomBetween(7, 13)}px`);
+          piece.style.setProperty("--h", `${randomBetween(10, 20)}px`);
+          piece.style.setProperty("--color", confettiColors[index % confettiColors.length]);
+        }
+
+        piece.style.setProperty("--x", `${randomBetween(4, 96)}vw`);
+        piece.style.setProperty("--dx", `${randomBetween(-34, 34)}vw`);
+        piece.style.setProperty("--rot", `${randomBetween(140, 780)}deg`);
+        piece.style.setProperty("--fall", `${randomBetween(900, 1900)}ms`);
+        confettiField.append(piece);
+
+        window.setTimeout(() => piece.remove(), 2100);
+      }
+    }
+
+    function randomBetween(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function createFloatingEmojis() {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reducedMotion) return;
+
+      const fragment = document.createDocumentFragment();
+
+      for (let index = 0; index < 24; index += 1) {
+        const emoji = createElement("span", "floating-emoji", floatingEmojis[index % floatingEmojis.length]);
+        emoji.style.setProperty("--x", `${randomBetween(0, 100)}vw`);
+        emoji.style.setProperty("--size", `${randomBetween(18, 36)}px`);
+        emoji.style.setProperty("--duration", `${randomBetween(14, 28)}s`);
+        emoji.style.setProperty("--delay", `${randomBetween(-28, 0)}s`);
+        emoji.style.setProperty("--drift", `${randomBetween(-14, 14)}vw`);
+        fragment.append(emoji);
+      }
+
+      emojiField.append(fragment);
+    }
+
+    createFloatingEmojis();
+    renderOpening();
+  </script>
+</body>
+</html>
